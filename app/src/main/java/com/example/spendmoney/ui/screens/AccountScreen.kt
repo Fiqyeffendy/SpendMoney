@@ -3,8 +3,10 @@ package com.example.spendmoney.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,7 +45,7 @@ import com.example.spendmoney.ui.theme.SpendMoneyTheme
 fun AccountContent(
     windowSizeClass: WindowSizeClass,
     totalTransactionCount: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val isCompactWidth = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
 
@@ -62,15 +64,22 @@ fun AccountContent(
         } else {
             // Adaptif: Layar Lebar Tablet / Landscape Grid Layout (Profil & Stats berdampingan)
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Max),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Box(modifier = Modifier.weight(1f)) {
-                    ProfileCard()
-                }
-                Box(modifier = Modifier.weight(1f)) {
-                    StatsRow(totalTransactionCount = totalTransactionCount)
-                }
+                ProfileCard(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
+                StatsRow(
+                    totalTransactionCount = totalTransactionCount,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
             }
 
             OptionsCard()
@@ -79,9 +88,9 @@ fun AccountContent(
 }
 
 @Composable
-private fun ProfileCard() {
+private fun ProfileCard(modifier: Modifier = Modifier) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -90,7 +99,7 @@ private fun ProfileCard() {
     ) {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .padding(20.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -103,7 +112,7 @@ private fun ProfileCard() {
                     Icon(
                         imageVector = Icons.Default.Person,
                         contentDescription = "Foto Profil",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(36.dp)
                     )
                 }
@@ -131,47 +140,64 @@ private fun ProfileCard() {
 }
 
 @Composable
-private fun StatsRow(totalTransactionCount: Int) {
+private fun StatsRow(
+    totalTransactionCount: Int,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Max),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = "Total Transaksi",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "$totalTransactionCount Items",
+                    text = "$totalTransactionCount Item",
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1
                 )
             }
         }
 
         Card(
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+            shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(
-                modifier = Modifier.padding(16.dp)
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
                     text = "Batas Anggaran",
@@ -184,7 +210,8 @@ private fun StatsRow(totalTransactionCount: Int) {
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold
                     ),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1
                 )
             }
         }
@@ -227,7 +254,7 @@ private fun OptionsCard() {
 fun AccountOptionItem(
     icon: ImageVector,
     title: String,
-    subtitle: String
+    subtitle: String,
 ) {
     Row(
         modifier = Modifier
@@ -244,7 +271,7 @@ fun AccountOptionItem(
                 Icon(
                     imageVector = icon,
                     contentDescription = title,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(20.dp)
                 )
             }

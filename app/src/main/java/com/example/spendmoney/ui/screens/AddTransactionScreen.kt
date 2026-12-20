@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +46,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.example.spendmoney.data.TransactionData
 import com.example.spendmoney.model.Transaction
 import com.example.spendmoney.ui.theme.SpendMoneyTheme
 
@@ -53,26 +56,17 @@ fun AddTransactionScreen(
     windowSizeClass: WindowSizeClass,
     onSaveTransaction: (Transaction) -> Unit,
     onCancel: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    categories: List<String> = TransactionData.categories,
 ) {
-    val categories = remember {
-        listOf(
-            "Makanan & Minuman",
-            "Tagihan",
-            "Hiburan",
-            "Transportasi",
-            "Belanja",
-            "Lainnya"
-        )
-    }
-
-    var title by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf(categories.first()) }
-    var expandedCategory by remember { mutableStateOf(false) }
-    var amountText by remember { mutableStateOf("") }
-    var notes by remember { mutableStateOf("") }
+    var title by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf(categories.first()) }
+    var expandedCategory by remember { mutableStateOf(value = false) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var notes by rememberSaveable { mutableStateOf("") }
 
     val isCompactWidth = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
+    val fieldShape = RoundedCornerShape(12.dp)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -117,6 +111,7 @@ fun AddTransactionScreen(
                     onValueChange = { title = it },
                     label = { Text("Judul Transaksi") },
                     placeholder = { Text("Contoh: Kopi Kenangan") },
+                    shape = fieldShape,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -133,6 +128,7 @@ fun AddTransactionScreen(
                         label = { Text("Kategori") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory) },
                         colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                        shape = fieldShape,
                         modifier = Modifier
                             .fillMaxWidth()
                             .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -156,10 +152,11 @@ fun AddTransactionScreen(
 
                 OutlinedTextField(
                     value = amountText,
-                    onValueChange = { amountText = it.filter { char -> char.isDigit() } },
+                    onValueChange = { amountText = it.filter(Char::isDigit) },
                     label = { Text("Nominal (Rp)") },
                     placeholder = { Text("Contoh: 25000") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    shape = fieldShape,
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -169,6 +166,7 @@ fun AddTransactionScreen(
                     onValueChange = { notes = it },
                     label = { Text("Catatan") },
                     placeholder = { Text("Contoh: Pembelian kopi sore") },
+                    shape = fieldShape,
                     modifier = Modifier.fillMaxWidth(),
                     minLines = 3,
                     maxLines = 5
@@ -185,6 +183,7 @@ fun AddTransactionScreen(
                             onValueChange = { title = it },
                             label = { Text("Judul Transaksi") },
                             placeholder = { Text("Contoh: Kopi Kenangan") },
+                            shape = fieldShape,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -203,6 +202,7 @@ fun AddTransactionScreen(
                                 label = { Text("Kategori") },
                                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedCategory) },
                                 colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                                shape = fieldShape,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
@@ -233,10 +233,11 @@ fun AddTransactionScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         OutlinedTextField(
                             value = amountText,
-                            onValueChange = { amountText = it.filter { char -> char.isDigit() } },
+                            onValueChange = { amountText = it.filter(Char::isDigit) },
                             label = { Text("Nominal (Rp)") },
                             placeholder = { Text("Contoh: 25000") },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            shape = fieldShape,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -248,6 +249,7 @@ fun AddTransactionScreen(
                             onValueChange = { notes = it },
                             label = { Text("Catatan") },
                             placeholder = { Text("Contoh: Pembelian kopi sore") },
+                            shape = fieldShape,
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
                         )
@@ -255,7 +257,7 @@ fun AddTransactionScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -298,7 +300,7 @@ fun AddTransactionPhonePreview() {
     SpendMoneyTheme {
         AddTransactionScreen(
             windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(360.dp, 800.dp)),
-            onSaveTransaction = {},
+            onSaveTransaction = { _ -> },
             onCancel = {}
         )
     }
@@ -312,7 +314,7 @@ fun AddTransactionTabletPreview() {
     SpendMoneyTheme {
         AddTransactionScreen(
             windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(1280.dp, 800.dp)),
-            onSaveTransaction = {},
+            onSaveTransaction = { _ -> },
             onCancel = {}
         )
     }

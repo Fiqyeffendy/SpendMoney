@@ -20,7 +20,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -35,61 +34,56 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.example.spendmoney.data.TransactionData
 import com.example.spendmoney.model.Transaction
-import com.example.spendmoney.model.dummyTransactions
 import com.example.spendmoney.model.formatRupiah
 import com.example.spendmoney.ui.components.TransactionCard
 import com.example.spendmoney.ui.theme.SpendMoneyTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsContent(
     windowSizeClass: WindowSizeClass,
     transactions: List<Transaction>,
     onTransactionClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    onDeleteTransaction: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    categories: List<String> = TransactionData.categories,
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf("Semua") }
-    var selectedTransactionIdForPane by remember { mutableStateOf<String?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedCategory by rememberSaveable { mutableStateOf("Semua") }
+    var selectedTransactionIdForPane by rememberSaveable { mutableStateOf<String?>(null) }
 
     val isCompactWidth = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
 
-    val categories = remember {
-        listOf(
-            "Semua",
-            "Makanan & Minuman",
-            "Tagihan",
-            "Hiburan",
-            "Transportasi",
-            "Belanja",
-            "Lainnya"
-        )
+    val filterCategories = remember(categories) {
+        listOf("Semua") + categories
     }
 
     val filteredTransactions = remember(searchQuery, selectedCategory, transactions) {
-        transactions.filter { transaction ->
-            val matchesCategory = selectedCategory == "Semua" ||
-                    transaction.category.equals(selectedCategory, ignoreCase = true)
+        transactions.filter { (_, title, category, _, _, notes) ->
+            val matchesCategory = (selectedCategory == "Semua") ||
+                category.equals(selectedCategory, ignoreCase = true)
 
             val matchesSearch = searchQuery.isBlank() ||
-                    transaction.title.contains(searchQuery, ignoreCase = true) ||
-                    transaction.notes.contains(searchQuery, ignoreCase = true)
+                title.contains(searchQuery, ignoreCase = true) ||
+                notes.contains(searchQuery, ignoreCase = true)
 
             matchesCategory && matchesSearch
         }
     }
 
     val totalFilteredAmount = remember(filteredTransactions) {
-        filteredTransactions.sumOf { it.amount }
+        filteredTransactions.sumOf(Transaction::amount)
     }
 
     if (isCompactWidth) {
@@ -99,7 +93,7 @@ fun TransactionsContent(
             onSearchQueryChange = { searchQuery = it },
             selectedCategory = selectedCategory,
             onCategorySelect = { selectedCategory = it },
-            categories = categories,
+            categories = filterCategories,
             filteredTransactions = filteredTransactions,
             totalFilteredAmount = totalFilteredAmount,
             onTransactionClick = onTransactionClick,
@@ -108,9 +102,7 @@ fun TransactionsContent(
     } else {
         // Layar Tablet/Landscape (Medium & Expanded): Two-Pane Mode (Daftar di Kiri, Rincian di Kanan)
         Row(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(top = 12.dp)
+            modifier = modifier.fillMaxSize()
         ) {
             Box(modifier = Modifier.weight(0.48f)) {
                 TransactionsListPane(
@@ -118,7 +110,7 @@ fun TransactionsContent(
                     onSearchQueryChange = { searchQuery = it },
                     selectedCategory = selectedCategory,
                     onCategorySelect = { selectedCategory = it },
-                    categories = categories,
+                    categories = filterCategories,
                     filteredTransactions = filteredTransactions,
                     totalFilteredAmount = totalFilteredAmount,
                     onTransactionClick = { id ->
@@ -131,15 +123,20 @@ fun TransactionsContent(
                 modifier = Modifier
                     .weight(0.52f)
                     .fillMaxHeight()
-                    .padding(16.dp)
+                    .padding(top = 16.dp, end = 16.dp, bottom = 16.dp)
             ) {
-                val selectedTransaction = transactions.find { it.id == selectedTransactionIdForPane }
+                val selectedTransaction = filteredTransactions.find { it.id == selectedTransactionIdForPane }
                     ?: filteredTransactions.firstOrNull()
 
                 if (selectedTransaction != null) {
                     DetailTransactionCardView(
                         transaction = selectedTransaction,
-                        onDeleteClick = {}
+                        onDeleteClick = { id ->
+                            onDeleteTransaction(id)
+                            if (selectedTransactionIdForPane == id) {
+                                selectedTransactionIdForPane = null
+                            }
+                        }
                     )
                 } else {
                     Card(
@@ -147,7 +144,8 @@ fun TransactionsContent(
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface
-                        )
+                        ),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -156,7 +154,8 @@ fun TransactionsContent(
                             Text(
                                 text = "Pilih transaksi di sebelah kiri\nuntuk melihat rincian",
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
@@ -166,7 +165,6 @@ fun TransactionsContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsListPane(
     searchQuery: String,
@@ -177,12 +175,12 @@ fun TransactionsListPane(
     filteredTransactions: List<Transaction>,
     totalFilteredAmount: Double,
     onTransactionClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(top = 12.dp)
+            .padding(top = 16.dp)
     ) {
         // Search Bar
         OutlinedTextField(
@@ -205,6 +203,7 @@ fun TransactionsListPane(
                     }
                 }
             },
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
@@ -277,7 +276,7 @@ fun TransactionsListPane(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 items(
                     items = filteredTransactions,
@@ -301,8 +300,9 @@ fun TransactionsPhonePreview() {
     SpendMoneyTheme {
         TransactionsContent(
             windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(360.dp, 800.dp)),
-            transactions = dummyTransactions,
-            onTransactionClick = {}
+            transactions = TransactionData.initialTransactions,
+            onTransactionClick = {},
+            onDeleteTransaction = {}
         )
     }
 }
@@ -315,8 +315,9 @@ fun TransactionsTabletPreview() {
     SpendMoneyTheme {
         TransactionsContent(
             windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(1280.dp, 800.dp)),
-            transactions = dummyTransactions,
-            onTransactionClick = {}
+            transactions = TransactionData.initialTransactions,
+            onTransactionClick = {},
+            onDeleteTransaction = {}
         )
     }
 }

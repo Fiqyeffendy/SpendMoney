@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
@@ -35,23 +36,27 @@ import com.example.spendmoney.model.Transaction
 import com.example.spendmoney.model.formatRupiah
 import com.example.spendmoney.ui.theme.SpendMoneyTheme
 
+fun categoryIconFor(category: String): ImageVector = when (category.lowercase()) {
+    "makanan & minuman" -> Icons.Default.ShoppingCart
+    "tagihan" -> Icons.Default.Info
+    "hiburan" -> Icons.Default.Star
+    "transportasi" -> Icons.Default.Place
+    "belanja" -> Icons.Default.ShoppingCart
+    else -> Icons.Default.Info
+}
+
 @Composable
 fun TransactionCard(
     transaction: Transaction,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    val categoryIcon: ImageVector = when (transaction.category.lowercase()) {
-        "makanan & minuman", "kuliner" -> Icons.Default.ShoppingCart
-        "tagihan" -> Icons.Default.Info
-        "hiburan" -> Icons.Default.Star
-        else -> Icons.Default.ShoppingCart
-    }
+    val categoryIcon = categoryIconFor(transaction.category)
 
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .clickable(onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -75,7 +80,7 @@ fun TransactionCard(
                     Icon(
                         imageVector = categoryIcon,
                         contentDescription = transaction.category,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -97,23 +102,28 @@ fun TransactionCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = transaction.category,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     Text(
                         text = "•",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                     Text(
                         text = transaction.date,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
                     )
                 }
             }
@@ -125,7 +135,8 @@ fun TransactionCard(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold
                 ),
-                color = MaterialTheme.colorScheme.error
+                color = MaterialTheme.colorScheme.error,
+                maxLines = 1
             )
         }
     }
