@@ -126,21 +126,3 @@ Kredensial Supabase (`SUPABASE_URL` dan `SUPABASE_ANON_KEY`) **tidak ditulis lan
 | HTTP Client | Ktor Client Android (`ktor-client-android`) |
 | Serialisasi JSON | Kotlinx Serialization JSON |
 | Konkurensi | Kotlin Coroutines |
-
----
-
-## Cara Menjalankan Proyek
-
-1. **Clone repository ini** dan buka di **Android Studio**.
-2. **Siapkan database Supabase**:
-   - Buat proyek di [Supabase](https://supabase.com).
-   - Jalankan skrip SQL pada bagian [Skema Tabel](#skema-tabel-publictransactions) melalui menu **SQL Editor**.
-3. **Konfigurasi `local.properties`**:
-   Tambahkan kredensial proyek Supabase kamu pada file `local.properties` di root proyek:
-   ```properties
-   SUPABASE_URL=https://<project-ref>.supabase.co
-   SUPABASE_ANON_KEY=<your-supabase-publishable-key>
-   ```
-4. **Sync & Run**:
-   - Lakukan **Gradle Sync** di Android Studio.
-   - Jalankan aplikasi pada emulator atau perangkat Android yang terhubung ke internet (izin `INTERNET` sudah dikonfigurasi di `AndroidManifest.xml`).
